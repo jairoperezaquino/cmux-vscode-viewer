@@ -6,8 +6,8 @@ activity bar or status bar.
 
 ![The editor in Dark Modern, with git markers](docs/screenshot.png)
 
-- **Fast.** About 0.1 s from click to coloured text and 0.2 s until everything can be edited. What you type before
-  that is kept.
+- **Fast.** About 0.2 s from click to coloured text and 0.3 s until it can be edited, most of it cmux opening the tab.
+  What you type before that is kept.
 - **Yours.** Follows your VS Code or Cursor settings, theme and keybindings, the repo's `.vscode/settings.json` and
   `.editorconfig`.
 - **Light.** One 40 MB program. No web server from VS Code, no extensions host, nothing downloaded later.
@@ -20,9 +20,12 @@ Needs macOS 14 or later and cmux (made for 0.65).
 
 ```sh
 brew tap jairoperezaquino/cmux-vscode-viewer https://github.com/jairoperezaquino/cmux-vscode-viewer
-brew install cmux-vscode-viewer
+brew install jairoperezaquino/cmux-vscode-viewer/cmux-vscode-viewer
 cmux-code setup
 ```
+
+Use the full name: Homebrew does not load formulas from other people's taps until you trust them, and naming one in full
+does that.
 
 `setup` backs up `~/.config/cmux/cmux.json`, points cmux at the editor, checks the result with `cmux config validate`
 and reloads it. Your comments and other settings stay. To go back:
@@ -85,6 +88,20 @@ completions), linters, formatters other than JSON, snippets, Emmet, Copilot or d
 file. Symbols and go to definition work on the text with the languages' keywords, so they can miss things or offer more than
 one place. There is no diff view, no find *and replace* across files, no find all references, and Cmd+P replaces the file in the tab
 (unsaved changes are kept, Ctrl+- goes back). `window.zoomLevel` is not applied; use `editor.fontSize`.
+
+## How fast
+
+Median times from the click, in ms, for a Python file of 320 lines on an Apple silicon Mac. "Before" is the editor this one
+replaced: the same Monaco with a Python launcher and helper.
+
+| | Before | Now |
+| --- | --- | --- |
+| Visible tab: coloured text | 448 | 216 |
+| Visible tab: can be edited | 448 | 291 |
+| Hidden tab: can be edited | 345 | 182 |
+| Work after each key, in 4,800 lines | 17 | 7 |
+
+A visible tab takes cmux about 0.17 s to open before the page can start.
 
 ## How it works
 
