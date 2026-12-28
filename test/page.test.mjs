@@ -30,7 +30,14 @@ async function session() {
       await s.ready();
       return page;
     },
-    ready: () => s.page.waitForFunction(() => document.documentElement.dataset.full || document.documentElement.dataset.ready === 'error', null, { timeout: 8000 }),
+    async ready() {
+      const { page } = s;
+      try { await page.waitForFunction(() => document.documentElement.dataset.full || document.documentElement.dataset.ready === 'error', null, { timeout: 8000, polling: 20 }); }
+      catch (e) {
+        const state = await Promise.race([page.evaluate(() => JSON.stringify([document.readyState, { ...document.documentElement.dataset }, document.body?.innerText.slice(0, 200), performance.getEntriesByType('resource').map(r => [r.name.split('/').pop().slice(0, 30), Math.round(r.startTime), Math.round(r.responseEnd)])])), wait(1000).then(() => 'does not answer')]);
+        assert.fail(`the page is not ready: ${state} ${errors.join('; ')}`);
+      }
+    },
     async press(...keys) { for (const k of keys) await s.page.keyboard.press(k); },
     type: t => s.page.keyboard.type(t),
     text: () => s.page.evaluate(() => [...document.querySelectorAll('#editor .view-lines .view-line')].sort((a, b) => parseInt(a.style.top) - parseInt(b.style.top)).map(e => e.innerText.replace(/\u00a0/g, ' ')).join('\n')),
@@ -155,10 +162,13 @@ describe('page', { concurrency: 6 }, () => {
   it2('the first coloured view lines up with the editor', async s => {
     for (const line of [3, 24, 25, 200]) {
     box.write('first.py', 'def f(a, b):\n    """doc"""\n    return a + b  # sum\n\n\nclass A:\n\tx = 1\n' + '    y = "z"  # w\n'.repeat(300));
-    await s.context.unrouteAll(); await s.context.route('**/a/editor-*.js', async r => { await wait(400); r.continue(); });
+    await s.context.unrouteAll();
+    let release;
+    const held = new Promise(r => (release = r));
+    await s.context.route('**/a/editor-*.js', async r => { await held; r.continue(); });
     const page = await s.context.newPage(); s.page = page;
     await page.goto(box.url('first.py', { line }), { waitUntil: 'commit' });
-    await page.waitForFunction(() => document.documentElement.dataset.first);
+    await page.waitForFunction(() => document.documentElement.dataset.first, null, { polling: 20 });
     const spots = sel => page.evaluate(sel => [...document.querySelectorAll(sel)].flatMap(l => {
       const w = document.createTreeWalker(l, 4), out = [];
       while (w.nextNode()) { const t = w.currentNode, r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect();
@@ -166,6 +176,7 @@ describe('page', { concurrency: 6 }, () => {
       return out;
     }).filter(w => w[2] > 60 && w[2] < 440).sort((a, b) => a[2] - b[2] || a[1] - b[1]), sel);
     const early = await spots('#first');
+    release();
     await s.ready();
     const late = await spots('#editor .view-line, #editor .line-numbers');
     assert.ok(early.length > 10);
@@ -194,12 +205,18 @@ describe('page', { concurrency: 6 }, () => {
     assert.equal((await x(''))[1], 30, 'used without measuring');
   });
 
+  it2('everything loads even if no frame is drawn', async s => {
+    await s.context.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+    box.write('noframe.txt', 'a\n');
+    await s.open('noframe.txt');
+  });
+
   it2('keys typed before the editor is there are not lost', async s => {
     box.write('early.txt', 'end\n');
     await s.context.route('**/a/editor-*.js', async r => { await wait(400); r.continue(); });
     const page = await s.context.newPage(); s.page = page;
     await page.goto(box.url('early.txt', { line: 1 }), { waitUntil: 'commit' });
-    await page.waitForFunction(() => document.documentElement.dataset.first);
+    await page.waitForFunction(() => document.documentElement.dataset.first, null, { polling: 20 });
     await s.type('ab'); await s.press('Backspace'); await s.type('c\nd ');
     await s.ready();
     await s.press('Meta+s');

@@ -92,7 +92,13 @@ export function start({ boot, draft, tokenizer, options, early, shown }) {
   later(async () => (await import('./extras.js')).start(editor));
 }
 
-const later = run => (document.hidden ? setTimeout(run, 0) : requestAnimationFrame(() => setTimeout(run, 0)));
+// Once the frame with the editor has been drawn. A tab that is covered may not draw one for a long time, so do not wait for ever.
+function later(run) {
+  let done = false;
+  const once = () => { if (!done) { done = true; run(); } };
+  if (!document.hidden) requestAnimationFrame(() => setTimeout(once, 0));
+  setTimeout(once, document.hidden ? 0 : 100);
+}
 
 export function indentation(model) {
   const size = setting('editor.tabSize', 4), spaces = setting('editor.insertSpaces', true);
