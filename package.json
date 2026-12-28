@@ -12,7 +12,7 @@
     "monaco-editor": "0.58.0",
     "vscode-textmate": "9.4.1"
   },
-  "optionalDependencies": {
+  "devDependencies": {
     "playwright-core": "1.66.1"
   }
 }

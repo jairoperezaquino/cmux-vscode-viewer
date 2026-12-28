@@ -10,7 +10,7 @@ class CmuxVscodeViewer < Formula
   depends_on macos: :sonoma
 
   def install
-    system "npm", "ci", "--omit=optional", *std_npm_args(prefix: false)
+    system "npm", "ci", "--omit=dev", *std_npm_args(prefix: false)
     system "node", "tools/build.mjs"
     # One program for both kinds of Mac, so that one bottle does for all of them.
     ENV["CGO_ENABLED"] = "0"
@@ -21,6 +21,7 @@ class CmuxVscodeViewer < Formula
       end
     end
     system "/usr/bin/lipo", "-create", "-output", "cmux-code", "arm64", "amd64"
+    system "/usr/bin/codesign", "--force", "--sign", "-", "cmux-code"
     bin.install "cmux-code"
     prefix.install "THIRD_PARTY_NOTICES.md", "third_party/licenses"
     (prefix/"third_party").install "third_party/NOTICES-grammars.md"
@@ -50,7 +51,7 @@ class CmuxVscodeViewer < Formula
       token = (testpath/"state/token").read.strip
       page = shell_output("curl -sL -c jar -b jar 'http://127.0.0.1:#{port}/open?t=#{token}&path=#{testpath}/hello.py'")
       assert_match "print('hello')", page
-      assert_equal "403", shell_output("curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:#{port}/api/file").strip
+      assert_match " 403 ", shell_output("curl -si http://127.0.0.1:#{port}/api/file")
     ensure
       Process.kill "TERM", pid
     end
