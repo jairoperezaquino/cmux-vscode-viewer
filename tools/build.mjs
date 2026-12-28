@@ -27,6 +27,24 @@ const edits = {
   },
   'vs/editor/standalone/browser/standaloneCodeEditor.js': s => late(s, 'diffEditorWidget', 'editorMarkdownCodeBlockRenderer', 'markdownRenderer'),
   'vs/editor/browser/widget/codeEditor/codeEditorWidget.js': s => replace(s, "import '../../services/contribution.js';", ''), // the worker; extras.js loads it
+  // Measuring the font takes 40 ms or more in a new tab, nearly all of it to find fonts for rare characters. VS Code keeps
+  // the result between starts, and so does this, as long as common characters are still as wide as they were.
+  'vs/editor/browser/config/fontMeasurements.js': s => replace(replace(s,
+    'let readConfig = this._actualReadFontInfo(targetWindow, bareFontInfo);', 'let readConfig = readSavedFont(targetWindow, bareFontInfo) ?? saveFont(bareFontInfo, this._actualReadFontInfo(targetWindow, bareFontInfo));'),
+    'class FontMeasurementsCache {', `const savedFonts = () => { try { return JSON.parse(localStorage.getItem('fonts')) ?? {}; } catch { return {}; } };
+const commonWidths = (targetWindow, font) => { const all = [['n', 0], ['0', 0], ['W', 0], ['m', 1], ['m', 2]].map(([c, type]) => new CharWidthRequest(c, type)); readCharWidths(targetWindow, font, all); return all.map(r => r.width).join(); };
+function readSavedFont(targetWindow, font) {
+  const saved = savedFonts()[font.getId()];
+  if (saved?.agent === navigator.userAgent && saved.widths === commonWidths(targetWindow, font)) return new FontInfo(saved.info, true);
+}
+function saveFont(font, info) {
+  if (info.typicalHalfwidthCharacterWidth > 2) try {
+    const others = Object.entries(savedFonts()).filter(([id]) => id !== font.getId()).slice(-7);
+    localStorage.setItem('fonts', JSON.stringify(Object.fromEntries([...others, [font.getId(), { agent: navigator.userAgent, widths: commonWidths(window, font), info }]])));
+  } catch {}
+  return info;
+}
+class FontMeasurementsCache {`),
   // Someone who types on while the words are collected would be offered the half typed word itself, as the first choice.
   'vs/editor/browser/services/editorWorkerService.js': s => replace(s, 'suggestions: data.words.map(', 'suggestions: data.words.filter(w => w !== model.getWordAtPosition(position)?.word).map('),
   'vs/editor/browser/view.js': s => late(s, 'viewGpuContext', 'viewLinesGpu', 'rulersGpu', 'gpuMark', 'nativeEditContext'),

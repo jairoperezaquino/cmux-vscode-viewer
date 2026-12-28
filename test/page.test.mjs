@@ -175,6 +175,25 @@ describe('page', { concurrency: 6 }, () => {
     }
   });
 
+  it2('saved font widths are used, and measured again when the font has changed', async s => {
+    box.write('font.txt', 'x'.repeat(50) + '\n');
+    const x = async change => {
+      const page = await s.open('font.txt', { line: 1 });
+      await s.press('End');
+      const at = await page.evaluate(() => document.querySelector('.cursors-layer .cursor').getBoundingClientRect().left - document.querySelector('.view-line').getBoundingClientRect().left);
+      await page.evaluate(change => { const all = JSON.parse(localStorage.getItem('fonts')); for (const f of Object.values(all)) { f.info.spaceWidth = f.info.typicalHalfwidthCharacterWidth = 30; if (change === 'other') f.widths = '1,1,1,1,1'; } if (change) localStorage.setItem('fonts', JSON.stringify(all)); }, change);
+      const saved = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('fonts')))[0].info.spaceWidth);
+      await page.close();
+      return [Math.round(at), Math.round(saved)];
+    };
+    const [at] = await x('other'); // first opening: measured, then spoiled as if the font were another one
+    assert.ok(at > 300 && at < 500, `${at}`);
+    const [again, saved] = await x('');
+    assert.equal(again, at); assert.ok(saved < 20, 'measured again'); // not the 30 from above
+    await x('same');
+    assert.equal((await x(''))[1], 30, 'used without measuring');
+  });
+
   it2('keys typed before the editor is there are not lost', async s => {
     box.write('early.txt', 'end\n');
     await s.context.route('**/a/editor-*.js', async r => { await wait(400); r.continue(); });
