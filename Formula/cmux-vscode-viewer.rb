@@ -2,7 +2,7 @@ class CmuxVscodeViewer < Formula
   desc "VS Code style editor for files opened in cmux"
   homepage "https://github.com/jairoperezaquino/cmux-vscode-viewer"
   url "https://github.com/jairoperezaquino/cmux-vscode-viewer/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "803c2af329787d627e75cddc245a6ba0e065214e4684100fcc88deab85d17201"
+  sha256 "369067d449b41ebadb4c53cbd29842a41f802c0d07b2260efa8f6b12162bec13"
   license all_of: ["MIT", "BSD-3-Clause", "CC-BY-4.0"]
 
   depends_on "go" => :build
