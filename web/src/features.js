@@ -1,0 +1,61 @@
+// The parts of Monaco that work without a language server, in the order Monaco itself loads them.
+// Left out: rename, code actions, parameter hints, inlay hints, code lens, inline completions and the
+// diff editor, which would have nothing to show here.
+import 'monaco-editor/editor/browser/services/contribution.js';
+import 'monaco-editor/platform/hover/browser/hoverService.js';
+import 'monaco-editor/platform/markdown/browser/markdownRenderer.js';
+import '../../node_modules/monaco-editor/esm/vs/base/browser/ui/codicons/codicon/codicon.css';
+import 'monaco-editor/editor/contrib/anchorSelect/browser/anchorSelect.js';
+import 'monaco-editor/editor/contrib/bracketMatching/browser/bracketMatching.js';
+import 'monaco-editor/editor/contrib/caretOperations/browser/caretOperations.js';
+import 'monaco-editor/editor/contrib/caretOperations/browser/transpose.js';
+import 'monaco-editor/editor/contrib/clipboard/browser/clipboard.js';
+import 'monaco-editor/editor/contrib/colorPicker/browser/colorPickerContribution.js';
+import 'monaco-editor/editor/contrib/comment/browser/comment.js';
+import 'monaco-editor/editor/contrib/contextmenu/browser/contextmenu.js';
+import 'monaco-editor/editor/contrib/cursorUndo/browser/cursorUndo.js';
+import 'monaco-editor/editor/contrib/dnd/browser/dnd.js';
+import 'monaco-editor/editor/contrib/documentSymbols/browser/documentSymbols.js';
+import 'monaco-editor/editor/contrib/find/browser/findController.js';
+import 'monaco-editor/editor/contrib/folding/browser/folding.js';
+import 'monaco-editor/editor/contrib/fontZoom/browser/fontZoom.js';
+import 'monaco-editor/editor/contrib/format/browser/formatActions.js';
+import 'monaco-editor/editor/contrib/gotoSymbol/browser/goToCommands.js';
+import 'monaco-editor/editor/contrib/gotoSymbol/browser/link/goToDefinitionAtPosition.js';
+import 'monaco-editor/editor/contrib/hover/browser/hoverContribution.js';
+import 'monaco-editor/editor/contrib/indentation/browser/indentation.js';
+import 'monaco-editor/editor/contrib/inPlaceReplace/browser/inPlaceReplace.js';
+import 'monaco-editor/editor/contrib/insertFinalNewLine/browser/insertFinalNewLine.js';
+import 'monaco-editor/editor/contrib/lineSelection/browser/lineSelection.js';
+import 'monaco-editor/editor/contrib/linesOperations/browser/linesOperations.js';
+import 'monaco-editor/editor/contrib/linkedEditing/browser/linkedEditing.js';
+import 'monaco-editor/editor/contrib/links/browser/links.js';
+import 'monaco-editor/editor/contrib/longLinesHelper/browser/longLinesHelper.js';
+import 'monaco-editor/editor/contrib/middleScroll/browser/middleScroll.contribution.js';
+import 'monaco-editor/editor/contrib/multicursor/browser/multicursor.js';
+import 'monaco-editor/editor/contrib/sectionHeaders/browser/sectionHeaders.js';
+import 'monaco-editor/editor/contrib/smartSelect/browser/smartSelect.js';
+import 'monaco-editor/editor/contrib/snippet/browser/snippetController2.js';
+import 'monaco-editor/editor/contrib/stickyScroll/browser/stickyScrollContribution.js';
+import 'monaco-editor/editor/contrib/suggest/browser/suggestController.js';
+import 'monaco-editor/editor/contrib/toggleTabFocusMode/browser/toggleTabFocusMode.js';
+import 'monaco-editor/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.js';
+import 'monaco-editor/editor/contrib/unusualLineTerminators/browser/unusualLineTerminators.js';
+import 'monaco-editor/editor/contrib/wordHighlighter/browser/wordHighlighter.js';
+import 'monaco-editor/editor/contrib/wordOperations/browser/wordOperations.js';
+import 'monaco-editor/editor/contrib/wordPartOperations/browser/wordPartOperations.js';
+import 'monaco-editor/editor/standalone/browser/inspectTokens/inspectTokens.js';
+import 'monaco-editor/editor/standalone/browser/quickAccess/standaloneCommandsQuickAccess.js';
+import 'monaco-editor/editor/standalone/browser/quickAccess/standaloneGotoLineQuickAccess.js';
+import 'monaco-editor/editor/standalone/browser/quickAccess/standaloneGotoSymbolQuickAccess.js';
+import { registerSingleton } from 'monaco-editor/platform/instantiation/common/extensions.js';
+import { ListService, IListService } from 'monaco-editor/platform/list/browser/listService.js';
+import { ContextMenuService } from 'monaco-editor/platform/contextview/browser/contextMenuService.js';
+import { IContextMenuService } from 'monaco-editor/platform/contextview/browser/contextView.js';
+import { StandaloneQuickInputService } from 'monaco-editor/editor/standalone/browser/quickInput/standaloneQuickInputService.js';
+import { IQuickInputService } from 'monaco-editor/platform/quickinput/common/quickInput.js';
+
+// The real ones behind the stand-ins of late.js.
+registerSingleton(IListService, ListService, 0);
+registerSingleton(IQuickInputService, StandaloneQuickInputService, 0);
+registerSingleton(IContextMenuService, ContextMenuService, 0);

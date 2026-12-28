@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" style="--bg:{{bg}};--fg:{{fg}}">
+<meta charset="utf-8">
+<title>{{title}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23999'%3E%3Cpath d='M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3'/%3E%3C/svg%3E">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font: 13px -apple-system, sans-serif }
+body { display: flex; flex-direction: column }
+#main { flex: 1; min-height: 0; position: relative }
+#editor, #first { position: absolute; inset: 0; overflow: hidden }
+#first { background: var(--bg); z-index: 1; white-space: pre; cursor: text }
+#first div { position: absolute; left: 0 }
+#first i { position: absolute; font-style: normal; text-align: right; user-select: none; -webkit-user-select: none }
+#bar { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--vscode-notifications-background, #1f1f1f); border-bottom: 1px solid var(--vscode-notifications-border, #2b2b2b) }
+#bar[hidden] { display: none }
+#bar button { padding: 3px 10px; border: 0; border-radius: 3px; background: var(--vscode-button-background, #0078d4); color: var(--vscode-button-foreground, #fff); font: inherit }
+.message { padding: 16px }
+</style>
+{{assets}}
+<!--boot-->
+<body>
+<div id="bar" role="alert" hidden></div>
+<div id="main"><div id="editor"></div><div id="first" aria-hidden="true"></div></div>
+{{script}}
+</body>
+</html>

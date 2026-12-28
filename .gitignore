@@ -1,0 +1,6 @@
+node_modules/
+web/dist/
+/cmux-code
+/cmux-vscode-viewer
+*.bottle.*
+.DS_Store

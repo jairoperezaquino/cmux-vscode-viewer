@@ -1,0 +1,18 @@
+{
+  "name": "cmux-vscode-viewer",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "monaco-editor": "0.58.0",
+    "vscode-textmate": "9.4.1"
+  },
+  "optionalDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
