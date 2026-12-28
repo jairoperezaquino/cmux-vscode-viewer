@@ -5,6 +5,11 @@ class CmuxVscodeViewer < Formula
   sha256 "369067d449b41ebadb4c53cbd29842a41f802c0d07b2260efa8f6b12162bec13"
   license all_of: ["MIT", "BSD-3-Clause", "CC-BY-4.0"]
 
+  bottle do
+    root_url "https://github.com/jairoperezaquino/cmux-vscode-viewer/releases/download/v1.0.0"
+    sha256 cellar: :any_skip_relocation, all: "e9424035960fbc14e932c8bfce59c80b7c1d64819dd310929a3734e8ef33b7bd"
+  end
+
   depends_on "go" => :build
   depends_on "node" => :build
   depends_on macos: :sonoma
